@@ -1,0 +1,17 @@
+name = "sokkara-api"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[vars]
+SESSION_KEY = "SET_AT_DEPLOY"
+ADMIN_KEY = "SET_AT_DEPLOY"
+TG_HOOK = "SET_AT_DEPLOY"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sokkara"
+database_id = "SET_AT_DEPLOY"
+
+[triggers]
+crons = ["0 22 * * *"]
