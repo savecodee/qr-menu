@@ -10,126 +10,62 @@ import lambPhoto from './photos/gr-lamb.jpg';
 /** رقم واتساب المطعم — كل عميل بياخد نسخة برقمه. */
 const SHOP_WHATSAPP = '201119522511';
 const SHOP_NAME = 'شويّة';
+const CASHIER_TOPIC = 'qrq-shawya-7f3k9x';
+const CASHIER_URL = 'https://files.instinct.com/s8jqegjd80sf';
 
-type Item = { id: string; name: string; desc: string; price: number; unit?: string; photo?: string; cat: string; hot?: boolean };
+type Item = { id: string; name: string; desc: string; price: number; unit?: string; photo?: string; num: string; hot?: boolean };
 
-const cats = [
-    { id: 'all', label: 'الكل' },
-    { id: 'grill', label: 'مشويات' },
-    { id: 'chicken', label: 'فراخ' },
-    { id: 'side', label: 'مقبلات' },
+const boards: { id: string; title: string; note: string; items: Item[] }[] = [
+    {
+        id: 'grill',
+        title: 'على الفحم',
+        note: 'اللي بيتقلب على النار لحد ما يزعق',
+        items: [
+            { id: 'kofta', name: 'كفتة مشوية', desc: 'الكفتة بتتقلب على الفحم لحد ما تزعق. إحنا بنسمعها.', price: 120, unit: 'نص كيلو', photo: koftaPhoto, num: '٠١', hot: true },
+            { id: 'lamb', name: 'ريش ضاني', desc: 'الريش للناس اللي فاهمة.', price: 260, unit: '٤ قطع', photo: lambPhoto, num: '٠٢' },
+            { id: 'mix', name: 'مشكل شويّة', desc: 'كل حاجة على الفحم في طبق واحد.', price: 320, unit: 'يكفي اتنين', photo: mixPhoto, num: '٠٣', hot: true },
+            { id: 'pigeon', name: 'حمام محشي', desc: 'محشي رز وكبدة، وواخد راحته.', price: 220, unit: 'واحدة', num: '٠٤' },
+            { id: 'sausage', name: 'سجق بلدي', desc: 'حرّاق شوية، بيخليك تفتكر أيام الثانوية.', price: 110, unit: 'طبق', num: '٠٥' },
+            { id: 'liver', name: 'كبدة إسكندراني', desc: 'سريعة زي كل حاجة حلوة في البلد دي.', price: 130, unit: 'طبق', num: '٠٦' },
+        ],
+    },
+    {
+        id: 'chicken',
+        title: 'فراخ',
+        note: 'متبلة ليلة كاملة، ومفيش استعجال',
+        items: [
+            { id: 'tawook', name: 'شيش طاووق', desc: 'فراخ متبلة ليلة كاملة.', price: 140, unit: 'سيخين', photo: tawookPhoto, num: '٠٧', hot: true },
+            { id: 'halfchick', name: 'فرخة مشوية', desc: 'نص فرخة، جلدها مقرمش والقصة كلها في الجلد.', price: 150, unit: 'نص فرخة', num: '٠٨' },
+        ],
+    },
+    {
+        id: 'side',
+        title: 'على الجنب',
+        note: 'بتخلص قبل الطلب، وده طبيعي',
+        items: [
+            { id: 'bread', name: 'عيش بلدي', desc: 'سخن، بيوصل قبل الكلام.', price: 10, unit: 'رغيف', num: '٠٩' },
+            { id: 'salad', name: 'سلطة بلدي', desc: 'طماطم وخيار وبقدونس.', price: 35, unit: 'طبق', num: '١٠' },
+            { id: 'tahina', name: 'طحينة', desc: 'بتتخلط قدامك.', price: 25, unit: 'طبق', num: '١١' },
+            { id: 'fries', name: 'بطاطس مقلية', desc: 'مقرمشة، وبتخلص قبل ما الطلب يخلص.', price: 45, unit: 'طبق', num: '١٢' },
+        ],
+    },
 ];
 
-const items: Item[] = [
-    { id: 'kofta', name: 'كفتة مشوية', desc: 'الكفتة بتتقلب على الفحم لحد ما تزعق. إحنا بنسمعها.', price: 120, unit: 'نص كيلو', photo: koftaPhoto, cat: 'grill', hot: true },
-    { id: 'tawook', name: 'شيش طاووق', desc: 'فراخ متبلة ليلة كاملة، وصاحبة الطعم اللي مش هتعرف تسيبه.', price: 140, unit: 'سيخين', photo: tawookPhoto, cat: 'chicken', hot: true },
-    { id: 'lamb', name: 'ريش ضاني', desc: 'الريش للناس اللي فاهمة. اللي مش فاهم هيبقى فاهم بعد أول لقمة.', price: 260, unit: '٤ قطع', photo: lambPhoto, cat: 'grill' },
-    { id: 'mix', name: 'مشكل شويّة', desc: 'كل حاجة على الفحم في طبق واحد. للناس اللي مش بتحب تختار.', price: 320, unit: 'يكفي اتنين', photo: mixPhoto, cat: 'grill' },
-    { id: 'pigeon', name: 'حمام محشي', desc: 'محشي رز وكبدة، وواخد راحته. الحمام ده بيلبس أحسن مننا.', price: 220, unit: 'واحدة', cat: 'grill' },
-    { id: 'sausage', name: 'سجق بلدي', desc: 'حرّاق شوية، بيخليك تفتكر أيام الثانوية وانت بتضحك.', price: 110, unit: 'طبق', cat: 'grill' },
-    { id: 'halfchick', name: 'فرخة مشوية', desc: 'نص فرخة على الفحم، جلدها مقرمش والقصة كلها في الجلد.', price: 150, unit: 'نص فرخة', cat: 'chicken' },
-    { id: 'liver', name: 'كبدة إسكندراني', desc: 'سريعة زي كل حاجة حلوة في البلد دي.', price: 130, unit: 'طبق', cat: 'grill' },
-    { id: 'bread', name: 'عيش بلدي', desc: 'سخن، بيوصل قبل الكلام.', price: 10, unit: 'رغيف', cat: 'side' },
-    { id: 'salad', name: 'سلطة بلدي', desc: 'طماطم وخيار وبقدونس، بتعمل شغلها في نص الطلب.', price: 35, unit: 'طبق', cat: 'side' },
-    { id: 'tahina', name: 'طحينة', desc: 'بتتخلط قدامك، وبتفضل تتخلط في دماغك.', price: 25, unit: 'طبق', cat: 'side' },
-    { id: 'fries', name: 'بطاطس مقلية', desc: 'مقرمشة، وبتخلص قبل ما الطلب يخلص.', price: 45, unit: 'طبق', cat: 'side' },
-];
-
+const all = boards.flatMap((board) => board.items);
 const money = (value: number) => value.toLocaleString('en-US');
 
-function Embers() {
-    return <div className="sw-embers" aria-hidden="true">
-        {Array.from({ length: 14 }).map((_, i) => <i key={i} style={{
-            left: `${(i * 7 + 4) % 100}%`,
-            animationDelay: `${(i % 7) * 0.7}s`,
-            animationDuration: `${4 + (i % 5)}s`,
-            width: `${3 + (i % 3) * 2}px`,
-            height: `${3 + (i % 3) * 2}px`,
-        }} />)}
-    </div>;
-}
-
-function Hero({ onOrder }: { onOrder: () => void }) {
-    return <header className="sw-hero">
-        <img className="sw-hero-img" src={heroPhoto} alt="مشويات على الفحم في مطعم شويّة" />
-        <div className="sw-hero-veil" />
-        <Embers />
-        <div className="sw-hero-top">
-            <span className="sw-badge">فحم بلدي · من ٢٠١٤</span>
-            <span className="sw-open"><i />مفتوح لحد ٢ بعد نص الليل</span>
-        </div>
-        <div className="sw-hero-body">
-            <p className="sw-kicker">GRILL · MAADI</p>
-            <h1 className="sw-title">شويّة</h1>
-            <p className="sw-sub">لحمة على الفحم، ومفيش كلام كتير. اطلب من ترابيزتك، والطلب يوصلك وانت قاعد.</p>
-            <button type="button" className="sw-cta" onClick={onOrder}>
-                شوف المنيو واطلب
-                <span aria-hidden="true">↓</span>
-            </button>
-        </div>
-        <div className="sw-hero-foot">
-            <span>٤.٩ <b>★</b> من ٢١٤ تقييم</span>
-            <span>التوصيل ٣٥ دقيقة</span>
-            <span>شارع ٩ · المعادي</span>
-        </div>
-    </header>;
-}
-
-function Facts() {
-    const rows = [
-        { k: 'الفحم', v: 'طبيعي، مش غاز' },
-        { k: 'اللحمة', v: 'بتتقطع في نفس اليوم' },
-        { k: 'الطلب', v: 'من الترابيزة بالـQR' },
-    ];
-    return <section className="sw-facts" aria-label="مميزات المطعم">
-        {rows.map((row, i) => <div className="sw-fact" key={row.k} style={{ animationDelay: `${i * 90}ms` }}>
-            <span>{row.k}</span>
-            <b>{row.v}</b>
-        </div>)}
-    </section>;
-}
-
-function Offer({ onAdd }: { onAdd: () => void }) {
-    return <section className="sw-offer" aria-label="عرض الليلة">
-        <div className="sw-offer-glow" aria-hidden="true" />
-        <div className="sw-offer-body">
-            <span className="sw-offer-tag">عرض الليلة · لحد ١٢</span>
-            <h2>٢ كيلو مشكل + ٤ عيش + سلطة</h2>
-            <p>يكفي ٤ أشخاص، وبيطلع أرخص من إنك تطلب كل حاجة لوحدها.</p>
-            <div className="sw-offer-price">
-                <b>٤٩٠</b><span>ج.م</span>
-                <s>٥٨٠</s>
-            </div>
-        </div>
-        <button type="button" className="sw-offer-btn" onClick={onAdd}>ضيفه للسلة</button>
-    </section>;
-}
-
-type CartLine = { id: string; name: string; price: number; qty: number };
+type Line = { name: string; price: number; qty: number };
 
 export function App() {
     const [cart, setCart] = React.useState<Record<string, number>>({});
-    const [active, setActive] = React.useState('all');
     const [table, setTable] = React.useState('');
     const [note, setNote] = React.useState('');
-    const [flash, setFlash] = React.useState('');
-    const menuRef = React.useRef<HTMLDivElement | null>(null);
+    const [receipt, setReceipt] = React.useState(false);
+    const [sent, setSent] = React.useState(false);
 
-    const add = (id: string, qty: number) => {
-        setCart((current) => {
-            const next = { ...current };
-            if (qty <= 0) delete next[id];
-            else next[id] = qty;
-            return next;
-        });
-        setFlash(id);
-        window.setTimeout(() => setFlash(''), 420);
-    };
-
-    const lines: CartLine[] = items.filter((item) => cart[item.id]).map((item) => ({ id: item.id, name: item.name, price: item.price, qty: cart[item.id] }));
+    const lines: Line[] = all.filter((item) => cart[item.id]).map((item) => ({ name: item.name, price: item.price, qty: cart[item.id] }));
     const total = lines.reduce((sum, line) => sum + line.price * line.qty, 0);
     const count = lines.reduce((sum, line) => sum + line.qty, 0);
-    const shown = items.filter((item) => active === 'all' || item.cat === active);
 
     const message = [
         `طلب من ${SHOP_NAME}`,
@@ -142,94 +78,126 @@ export function App() {
     ].filter(Boolean).join('\n');
     const waLink = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(message)}`;
 
+    /* واتساب بيفتح الأول، وبعده الطلب بيروح للكاشير. لو التوبيك ما ردّش
+       أو النت قطع، الزرار لسه بيفتح واتساب — عمره ما يبقى ميت. */
+    const sendOrder = () => {
+        window.open(waLink, '_blank', 'noopener');
+        setSent(true);
+        try {
+            fetch(`https://ntfy.sh/${CASHIER_TOPIC}`, {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify({
+                    id: `shawya-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+                    table: table || 'غير محدد',
+                    note: note.trim(),
+                    lines: lines.map((line) => ({ name: line.name, qty: line.qty, price: line.price })),
+                    total,
+                    at: Date.now(),
+                }),
+            }).catch(() => undefined);
+        } catch { /* الكاشير مش هيمنع الطلب */ }
+    };
+
+    const bump = (id: string, delta: number) => {
+        setCart((current) => {
+            const next = { ...current };
+            const value = (next[id] ?? 0) + delta;
+            if (value <= 0) delete next[id];
+            else next[id] = value;
+            return next;
+        });
+    };
+
     return <FileCard lang="ar" dir="rtl">
-        <div className="sw">
-            <Hero onOrder={() => menuRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-            <Facts />
-            <Offer onAdd={() => { add('mix', 1); add('bread', 4); add('salad', 1); }} />
+        <div className="sp">
+            <header className="sp-poster">
+                <img className="sp-poster-img" src={heroPhoto} alt="مشويات على الفحم" />
+                <div className="sp-poster-veil" />
+                <div className="sp-poster-top">
+                    <span>فحم بلدي · من ٢٠١٤</span>
+                    <span className="sp-live"><i />مفتوح لحد ٢</span>
+                </div>
+                <div className="sp-poster-type">
+                    <span className="sp-word">شويّة</span>
+                    <span className="sp-side">مشويات على الفحم · المعادي</span>
+                </div>
+                <div className="sp-poster-foot">
+                    <p>لحمة على الفحم، ومفيش كلام كتير. اطلب من ترابيزتك والطلب يوصلك وانت قاعد.</p>
+                </div>
+            </header>
 
-            <section className="sw-menu" ref={menuRef} aria-label="المنيو">
-                <div className="sw-menu-head">
-                    <h2>المنيو</h2>
-                    <p>{shown.length} أصناف على الفحم</p>
-                </div>
-                {count ? <a className="sw-jump" href="#order">السلة فيها {count} · {money(total)} ج.م ↓</a> : null}
-                <div className="sw-tabs" role="tablist" aria-label="أقسام المنيو">
-                    {cats.map((cat) => <button key={cat.id} type="button" role="tab" aria-selected={active === cat.id}
-                        className={active === cat.id ? 'sw-tab is-on' : 'sw-tab'}
-                        onClick={() => setActive(cat.id)}>{cat.label}</button>)}
-                </div>
-                <ul className="sw-list">
-                    {shown.map((item, index) => {
-                        const qty = cart[item.id] || 0;
-                        return <li className={`sw-row${flash === item.id ? ' is-flash' : ''}`} key={item.id} style={{ animationDelay: `${index * 45}ms` }}>
-                            <div className="sw-row-media">
-                                {item.photo ? <img src={item.photo} alt={item.name} loading="lazy" /> : <span className="sw-row-glyph" aria-hidden="true">🔥</span>}
-                                {item.hot ? <i className="sw-hot">الأكثر طلبًا</i> : null}
-                            </div>
-                            <div className="sw-row-body">
-                                <div className="sw-row-top">
-                                    <h3>{item.name}</h3>
-                                    <span className="sw-row-price">{money(item.price)} <small>ج.م</small></span>
+            {boards.map((board) => (
+                <section className="sp-board" key={board.id} aria-label={board.title}>
+                    <div className="sp-board-head">
+                        <h2>{board.title}</h2>
+                        <p>{board.note}</p>
+                    </div>
+                    <ul className="sp-board-list">
+                        {board.items.map((item) => {
+                            const qty = cart[item.id] ?? 0;
+                            return <li key={item.id} className={qty ? 'sp-line is-on' : 'sp-line'}>
+                                <span className="sp-num" aria-hidden="true">{item.num}</span>
+                                <div className="sp-line-body">
+                                    <div className="sp-line-top">
+                                        <b>{item.name}</b>
+                                        {item.hot ? <i className="sp-hot">الأكثر طلبًا</i> : null}
+                                    </div>
+                                    <p>{item.desc}</p>
+                                    <span className="sp-unit">{item.unit}</span>
                                 </div>
-                                <p>{item.desc}</p>
-                                <div className="sw-row-foot">
-                                    <span className="sw-unit">{item.unit}</span>
-                                    {qty === 0
-                                        ? <button type="button" className="sw-add" onClick={() => add(item.id, 1)}>ضيف +</button>
-                                        : <span className="sw-step">
-                                            <button type="button" aria-label={`زيادة ${item.name}`} onClick={() => add(item.id, qty + 1)}>+</button>
-                                            <b key={qty} className="sw-qty">{qty}</b>
-                                            <button type="button" aria-label={`تقليل ${item.name}`} onClick={() => add(item.id, qty - 1)}>−</button>
-                                        </span>}
+                                <div className="sp-line-end">
+                                    <b>{money(item.price)} <small>ج.م</small></b>
+                                    {qty ? (
+                                        <div className="sp-stepper">
+                                            <button type="button" onClick={() => bump(item.id, -1)} aria-label={`أقل ${item.name}`}>−</button>
+                                            <span>{qty}</span>
+                                            <button type="button" onClick={() => bump(item.id, 1)} aria-label={`أكتر ${item.name}`}>+</button>
+                                        </div>
+                                    ) : (
+                                        <button type="button" className="sp-add" onClick={() => bump(item.id, 1)} aria-label={`ضيف ${item.name}`}>+</button>
+                                    )}
                                 </div>
-                            </div>
-                        </li>;
-                    })}
-                </ul>
-            </section>
+                            </li>;
+                        })}
+                    </ul>
+                </section>
+            ))}
 
-
-            <footer className="sw-foot">
-                <p className="sw-foot-pitch">الصفحة دي اتعملت بخدمة <b>منيو QR</b>: المنيو بيتغير في دقيقة، والطلب بيوصل على واتساب وشاشة الكاشير، ومن غير أي تطبيق يتنزّل.</p>
-                <p className="sw-foot-fine">كافيه تجريبي للعرض · الأسعار والأصناف للتوضيح فقط</p>
-            </footer>
-            <section className="sw-cart" id="order" aria-label="طلبك">
-                <div className="sw-cart-head">
-                    <h2>طلبك</h2>
-                    <span className="sw-cart-count">{count ? `أصناف: ${count}` : 'لسه فاضي'}</span>
-                </div>
-                {lines.length === 0
-                    ? <p className="sw-cart-empty">اضغط «ضيف +» على أي صنف، والسلة هتتجمع هنا لوحدها.</p>
-                    : <>
-                        <ul className="sw-cart-lines">
-                            {lines.map((line) => <li key={line.id}>
-                                <span>{line.name}</span>
-                                <span className="sw-step">
-                                    <button type="button" aria-label={`زيادة ${line.name}`} onClick={() => add(line.id, line.qty + 1)}>+</button>
-                                    <b>{line.qty}</b>
-                                    <button type="button" aria-label={`تقليل ${line.name}`} onClick={() => add(line.id, line.qty - 1)}>−</button>
-                                </span>
-                                <em>{money(line.price * line.qty)} ج.م</em>
-                            </li>)}
-                        </ul>
-                        <div className="sw-cart-total"><span>الإجمالي</span><b key={total}>{money(total)} ج.م</b></div>
-                        <div className="sw-cart-fields">
-                            <label><span>رقم الترابيزة</span>
-                                <input inputMode="numeric" value={table} placeholder="٧" onChange={(event) => setTable(event.target.value)} />
+            {count ? (
+                <section className={receipt ? 'sp-receipt is-open' : 'sp-receipt'} aria-label="الفاتورة">
+                    <button type="button" className="sp-receipt-head" onClick={() => setReceipt((value) => !value)}>
+                        <b>فاتورة</b>
+                        <span>{count} صنف · {money(total)} ج.م</span>
+                        <i aria-hidden="true">{receipt ? '▲' : '▼'}</i>
+                    </button>
+                    {receipt ? (
+                        <div className="sp-receipt-body">
+                            <ul>
+                                {lines.map((line, index) => (
+                                    <li key={index}><span>{line.name} × {line.qty}</span><b>{money(line.price * line.qty)}</b></li>
+                                ))}
+                            </ul>
+                            <div className="sp-total"><span>الإجمالي</span><b>{money(total)} ج.م</b></div>
+                            <label className="sp-field"><span>رقم الترابيزة</span>
+                                <input inputMode="numeric" value={table} placeholder="مثلاً ٨" onChange={(event) => setTable(event.target.value)} />
                             </label>
-                            <label><span>ملاحظات</span>
-                                <input value={note} placeholder="مثال: الكفتة حرّاقة" onChange={(event) => setNote(event.target.value)} />
+                            <label className="sp-field"><span>ملاحظات</span>
+                                <input value={note} placeholder="مستوي إيه؟ شطة؟" onChange={(event) => setNote(event.target.value)} />
                             </label>
+                            <button type="button" className="sp-send" onClick={sendOrder}>ابعت الفاتورة للكاشير وواتساب</button>
+                            <p className="sp-hint">{sent ? 'الفاتورة اتبعتت للكاشير، وواتساب اتفتح.' : `بيروح للكاشير على طول: ${CASHIER_URL.replace('https://', '')}`}</p>
                         </div>
-                        <a className="sw-send" href={waLink} target="_blank" rel="noreferrer">
-                            ابعت الطلب على واتساب
-                            <i aria-hidden="true">↗</i>
-                        </a>
-                        <p className="sw-cart-note">الطلب بيوصل للمطعم برسالة واتساب فيها الأصناف والترابيزة. الدفع في المكان.</p>
-                    </>}
-            </section>
+                    ) : null}
+                </section>
+            ) : null}
 
+            <footer className="sp-foot">
+                <b>{SHOP_NAME}</b>
+                <p>شارع ٩ · المعادي · من ٢ الضهر لـ ٢ بعد نص الليل</p>
+                <p className="sp-demo">صفحة تجريبية للعرض · الأسعار والأصناف للتوضيح فقط</p>
+            </footer>
         </div>
     </FileCard>;
 }

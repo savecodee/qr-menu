@@ -8,6 +8,8 @@ import tartPhoto from './photos/ck-tart.jpg';
 /** رقم واتساب المحل — كل عميل بياخد نسخة برقمه. */
 const SHOP_WHATSAPP = '201119522511';
 const SHOP_NAME = 'سكر زيادة';
+const CASHIER_TOPIC = 'qrq-cake-9t5w3r';
+const CASHIER_URL = 'https://files.instinct.com/9gdwf5x0d2dp';
 
 type Item = { id: string; name: string; desc: string; price: number; unit: string; photo?: string; glyph: string; group: 'cake' | 'tart' | 'box' };
 
@@ -16,7 +18,7 @@ const items: Item[] = [
     { id: 'tart', name: 'تارت شوكولاتة', desc: 'شوكولاتة دارك وملح بحري. طعم محترم، ومحدش هيشاركك.', price: 85, unit: 'قطعة', photo: tartPhoto, glyph: '✦', group: 'tart' },
     { id: 'eclair', name: 'إكلير كراميل', desc: 'طويل وناعم، وبيقع من إيدك لو مسكته بثقة زيادة.', price: 45, unit: 'قطعة', glyph: '❋', group: 'tart' },
     { id: 'cheese', name: 'تشيز كيك لوتس', desc: 'القطعة اللي الناس بتطلبها وهي بتقول «أنا مش هاخد حاجة».', price: 90, unit: 'قطعة', glyph: '❋', group: 'cake' },
-    { id: 'brownie', name: 'براوني سخن', desc: 'بيقدم سخن مع أيس كريم فانيليا. الفرق بيننا وبين غيرنا.', price: 75, unit: 'قطعة', glyph: '✦', group: 'cake' },
+    { id: 'brownie', name: 'براوني سخن', desc: 'بيقدم سخن مع أيس كريم فانيليا.', price: 75, unit: 'قطعة', glyph: '✦', group: 'cake' },
     { id: 'kunafa', name: 'كنافة بالقشطة', desc: 'بنتقدم كل يوم من ٤ العصر. اللي ييجي بدري بيلحق.', price: 80, unit: 'طبق', glyph: '❋', group: 'cake' },
     { id: 'basbousa', name: 'بسبوسة بلدي', desc: 'بتاعة تيتة، بس إحنا بنحط عليها لوز عشان نبان محترمين.', price: 40, unit: 'قطعة', glyph: '✦', group: 'tart' },
     { id: 'cake-half', name: 'نص كيلو تورتة', desc: 'تختار النوع وإحنا بنزينها. تكفي ٤ ولاد شقيين.', price: 340, unit: 'نص كيلو', glyph: '✧', group: 'box' },
@@ -24,169 +26,202 @@ const items: Item[] = [
     { id: 'box6', name: 'بوكس ٦ قطع', desc: 'بنختارهم لك على مزاج الشيف. ثقة في الله.', price: 260, unit: 'بوكس', glyph: '✧', group: 'box' },
 ];
 
-const occasions = [
-    { id: 'bday', title: 'عيد ميلاد', line: 'شمعة مجاناً، وأغنية إحنا مش بنحبها' },
-    { id: 'wed', title: 'كتب كتاب', line: 'تورتة بالورد، والتقاطيع عليكم' },
-    { id: 'gather', title: 'عزومة العيلة', line: 'بوكسات مرتبة، ومحدش هيعرف إنك مش طبّاخ' },
+const portions = [
+    { id: 'one', label: 'قطعة واحدة', mult: 1 },
+    { id: 'six', label: 'بوكس ٦', mult: 5.6 },
+    { id: 'twelve', label: 'بوكس ١٢', mult: 10.8 },
 ];
 
-const money = (value: number) => value.toLocaleString('en-US');
+const groups = [
+    { id: 'all', label: 'الكل' },
+    { id: 'cake', label: 'تورت' },
+    { id: 'tart', label: 'تارت وإكلير' },
+    { id: 'box', label: 'بوكسات ومناسبات' },
+];
 
-function Sprinkles() {
-    const dots = ['#e46a8b', '#c9a227', '#7a5cff', '#4bb3a1', '#ff9f68'];
-    return <div className="sk-sprinkles" aria-hidden="true">
-        {Array.from({ length: 18 }).map((_, i) => <i key={i} style={{
-            left: `${(i * 13 + 4) % 100}%`,
-            background: dots[i % dots.length],
-            animationDelay: `${(i % 9) * 0.8}s`,
-            animationDuration: `${7 + (i % 5)}s`,
-        }} />)}
-    </div>;
-}
+const money = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
-function Hero({ onOrder }: { onOrder: () => void }) {
-    return <header className="sk-hero">
-        <Sprinkles />
-        <div className="sk-hero-copy">
-            <p className="sk-eyebrow">باتيسري · الزمالك · من ٢٠١٩</p>
-            <h1>سكر زيادة<span aria-hidden="true">.</span></h1>
-            <div className="sk-rule" aria-hidden="true" />
-            <p className="sk-sub">بنعمل الحلويات بالحبة، والكريمة بالراحة. اطلب من ترابيزتك، والطبق ييجي وانت لسه بتتكلم.</p>
-            <button type="button" className="sk-cta" onClick={onOrder}>اطلب من الترابيزة</button>
-            <p className="sk-open"><i aria-hidden="true" /> فاتحين لحد ١٢ بالليل</p>
-        </div>
-        <div className="sk-arch">
-            <img src={heroPhoto} alt="حلويات سكر زيادة" />
-            <span className="sk-seal">مخبوز النهاردة</span>
-        </div>
-    </header>;
-}
-
-function Occasions() {
-    return <section className="sk-occ" aria-label="مناسبات">
-        {occasions.map((row, index) => <article key={row.id} className="sk-occ-card" style={{ animationDelay: `${index * 120}ms` }}>
-            <span className="sk-occ-mark" aria-hidden="true">{['✧', '❋', '✦'][index]}</span>
-            <h3>{row.title}</h3>
-            <p>{row.line}</p>
-        </article>)}
-    </section>;
-}
+type Line = { name: string; portion: string; price: number; qty: number };
 
 export function App() {
-    const [cart, setCart] = React.useState<Record<string, number>>({});
+    const [group, setGroup] = React.useState('all');
+    const [open, setOpen] = React.useState('');
+    const [portion, setPortion] = React.useState('one');
+    const [qty, setQty] = React.useState(1);
+    const [lines, setLines] = React.useState<Line[]>([]);
     const [table, setTable] = React.useState('');
     const [note, setNote] = React.useState('');
-    const [flash, setFlash] = React.useState('');
-    const [active, setActive] = React.useState('all');
-    const orderRef = React.useRef<HTMLElement>(null);
+    const [boxOpen, setBoxOpen] = React.useState(false);
+    const [sent, setSent] = React.useState(false);
 
-    const add = (id: string, qty = 1) => {
-        setCart((current) => {
-            const next = { ...current };
-            const value = (next[id] ?? 0) + qty;
-            if (value <= 0) delete next[id];
-            else next[id] = value;
-            return next;
-        });
-        setFlash(id);
-        window.setTimeout(() => setFlash(''), 400);
-    };
-
-    const lines = items.filter((item) => cart[item.id]).map((item) => ({ id: item.id, name: item.name, price: item.price, qty: cart[item.id] }));
     const total = lines.reduce((sum, line) => sum + line.price * line.qty, 0);
     const count = lines.reduce((sum, line) => sum + line.qty, 0);
-    const shown = items.filter((item) => active === 'all' || item.group === active);
+    const shown = items.filter((item) => group === 'all' || item.group === group);
+    const active = items.find((item) => item.id === open);
+    const mult = portions.find((row) => row.id === portion)?.mult ?? 1;
+    const portionLabel = portions.find((row) => row.id === portion)?.label ?? 'قطعة واحدة';
 
     const message = [
         `طلب من ${SHOP_NAME}`,
         `الترابيزة: ${table || 'غير محدد'}`,
         '',
-        ...lines.map((line) => `• ${line.name} × ${line.qty} — ${money(line.price * line.qty)} ج.م`),
+        ...lines.map((line) => `• ${line.name} (${line.portion}) × ${line.qty} — ${money(line.price * line.qty)} ج.م`),
         '',
         `الإجمالي: ${money(total)} ج.م`,
         note.trim() ? `ملاحظات: ${note.trim()}` : '',
     ].filter(Boolean).join('\n');
     const waLink = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(message)}`;
 
+    /* واتساب بيفتح الأول، وبعده الطلب بيروح للكاشير. لو التوبيك ما ردّش
+       أو النت قطع، الزرار لسه بيفتح واتساب — عمره ما يبقى ميت. */
+    const sendOrder = () => {
+        window.open(waLink, '_blank', 'noopener');
+        setSent(true);
+        try {
+            fetch(`https://ntfy.sh/${CASHIER_TOPIC}`, {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify({
+                    id: `cake-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+                    table: table || 'غير محدد',
+                    note: note.trim(),
+                    lines: lines.map((line) => ({ name: line.name, qty: line.qty, price: line.price })),
+                    total,
+                    at: Date.now(),
+                }),
+            }).catch(() => undefined);
+        } catch { /* الكاشير مش هيمنع الطلب */ }
+    };
+
+    const start = (id: string) => {
+        setOpen(id);
+        setPortion('one');
+        setQty(1);
+        setBoxOpen(false);
+    };
+
+    const confirm = () => {
+        if (!active) return;
+        const price = Math.round(active.price * mult);
+        setLines((current) => {
+            const at = current.findIndex((line) => line.name === active.name && line.portion === portionLabel);
+            if (at >= 0) {
+                const next = current.slice();
+                next[at] = { ...next[at], qty: next[at].qty + qty };
+                return next;
+            }
+            return [...current, { name: active.name, portion: portionLabel, price, qty }];
+        });
+        setOpen('');
+    };
+
     return <FileCard lang="ar" dir="rtl">
         <div className="sk">
-            <Hero onOrder={() => orderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-            <Occasions />
+            <header className="sk-mast">
+                <p className="sk-date">مخبوز النهاردة · الزمالك · من ٢٠١٩</p>
+                <h1>سكر زيادة</h1>
+                <div className="sk-rule" aria-hidden="true"><span /></div>
+                <p className="sk-line">حلويات بالحبة، وكريمة بالراحة. اختار من الفترينة، وإحنا نجهز العلبة.</p>
+            </header>
 
-            <section className="sk-menu" id="menu" aria-label="المنيو">
-                <div className="sk-menu-head">
-                    <h2>المنيو</h2>
-                    <p>كل حاجة بتتعمل في نفس اليوم</p>
-                </div>
-                <div className="sk-tabs" role="tablist" aria-label="أقسام المنيو">
-                    {[['all', 'الكل'], ['cake', 'تورتات'], ['tart', 'تارت وإكلير'], ['box', 'بوكسات ومناسبات']].map(([id, label]) => (
-                        <button key={id} type="button" role="tab" aria-selected={active === id}
-                            className={active === id ? 'sk-tab is-on' : 'sk-tab'}
-                            onClick={() => setActive(id)}>{label}</button>
-                    ))}
-                </div>
-                <ul className="sk-list">
-                    {shown.map((item, index) => <li key={item.id} className={`sk-row${flash === item.id ? ' is-flash' : ''}`} style={{ animationDelay: `${index * 55}ms` }}>
-                        <div className="sk-thumb">
-                            {item.photo ? <img src={item.photo} alt={item.name} /> : <span aria-hidden="true">{item.glyph}</span>}
+            <div className="sk-tabs" role="tablist" aria-label="أقسام">
+                {groups.map((row) => (
+                    <button key={row.id} type="button" role="tab" aria-selected={group === row.id}
+                        className={group === row.id ? 'sk-tab is-on' : 'sk-tab'}
+                        onClick={() => setGroup(row.id)}>{row.label}</button>
+                ))}
+            </div>
+
+            {active ? (
+                <section className="sk-item" aria-label={active.name}>
+                    <div className="sk-item-art">
+                        {active.photo ? <img src={active.photo} alt={active.name} /> : <span>{active.glyph}</span>}
+                    </div>
+                    <div className="sk-item-body">
+                        <div className="sk-item-top">
+                            <h2>{active.name}</h2>
+                            <button type="button" className="sk-x" onClick={() => setOpen('')} aria-label="اقفل">×</button>
                         </div>
-                        <div className="sk-row-body">
-                            <div className="sk-row-top">
-                                <h3>{item.name}</h3>
-                                <b>{money(item.price)} <small>ج.م</small></b>
-                            </div>
-                            <p>{item.desc}</p>
-                            <div className="sk-row-foot">
-                                <span>{item.unit}</span>
-                                <button type="button" onClick={() => add(item.id)}>ضيف للطلب</button>
-                            </div>
+                        <p className="sk-item-desc">{active.desc}</p>
+                        <div className="sk-portions" role="radiogroup" aria-label="الحجم">
+                            {portions.map((row) => (
+                                <button key={row.id} type="button" role="radio" aria-checked={portion === row.id}
+                                    className={portion === row.id ? 'sk-portion is-on' : 'sk-portion'}
+                                    onClick={() => setPortion(row.id)}>
+                                    <b>{row.label}</b>
+                                    <small>{money(Math.round(active.price * row.mult))} ج.م</small>
+                                </button>
+                            ))}
                         </div>
-                    </li>)}
-                </ul>
+                        <div className="sk-qty">
+                            <button type="button" onClick={() => setQty((value) => Math.max(1, value - 1))} aria-label="أقل">−</button>
+                            <b>{qty}</b>
+                            <button type="button" onClick={() => setQty((value) => value + 1)} aria-label="أكتر">+</button>
+                            <button type="button" className="sk-add" onClick={confirm}>
+                                حطها في العلبة · {money(Math.round(active.price * mult) * qty)} ج.م
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            ) : null}
+
+            <section className="sk-gallery" aria-label="الفترينة">
+                {shown.map((item, index) => (
+                    <button key={item.id} type="button" className={item.photo ? 'sk-tile has-photo' : 'sk-tile'}
+                        style={{ animationDelay: `${index * 45}ms` }} onClick={() => start(item.id)}>
+                        <div className="sk-tile-art">
+                            {item.photo ? <img src={item.photo} alt={item.name} loading="lazy" /> : <span aria-hidden="true">{item.glyph}</span>}
+                        </div>
+                        <div className="sk-tile-body">
+                            <h3>{item.name}</h3>
+                            <p>{item.unit}</p>
+                            <b>{money(item.price)} <small>ج.م</small></b>
+                        </div>
+                    </button>
+                ))}
             </section>
 
-            <section className="sk-note" aria-label="كلمة من الشيف">
-                <p>«لو مش عارف تختار، خد بوكس الستة. الشيف بيحب يختار للناس، وبيختار حلو.»</p>
-                <span>— الشيف منى</span>
-            </section>
-
-            <section className="sk-order" id="order" ref={orderRef as React.RefObject<HTMLElement>} aria-label="طلبك">
-                <div className="sk-order-head">
-                    <h2>طلبك</h2>
-                    <span>{count ? `أصناف: ${count}` : 'لسه فاضي'}</span>
-                </div>
-                {lines.length === 0
-                    ? <p className="sk-empty">اختار أي حاجة من المنيو، وهتلاقيها هنا مستنياك.</p>
-                    : <>
-                        <ul className="sk-lines">
-                            {lines.map((line) => <li key={line.id}>
-                                <span>{line.name}</span>
-                                <span className="sk-step">
-                                    <button type="button" aria-label={`زيادة ${line.name}`} onClick={() => add(line.id, 1)}>+</button>
-                                    <b>{line.qty}</b>
-                                    <button type="button" aria-label={`تقليل ${line.name}`} onClick={() => add(line.id, -1)}>−</button>
-                                </span>
-                                <em>{money(line.price * line.qty)} ج.م</em>
-                            </li>)}
-                        </ul>
-                        <div className="sk-total"><span>الإجمالي</span><b key={total}>{money(total)} ج.م</b></div>
-                        <div className="sk-fields">
-                            <label><span>رقم الترابيزة</span>
-                                <input inputMode="numeric" value={table} placeholder="٢" onChange={(event) => setTable(event.target.value)} />
+            {count ? (
+                <section className={boxOpen ? 'sk-box is-open' : 'sk-box'} aria-label="العلبة">
+                    <button type="button" className="sk-box-head" onClick={() => setBoxOpen((value) => !value)}>
+                        <span className="sk-ribbon" aria-hidden="true">🎀</span>
+                        <b>العلبة</b>
+                        <span>{count} حاجة · {money(total)} ج.م</span>
+                        <i aria-hidden="true">{boxOpen ? '▲' : '▼'}</i>
+                    </button>
+                    {boxOpen ? (
+                        <div className="sk-box-body">
+                            <ul>
+                                {lines.map((line, index) => (
+                                    <li key={index}>
+                                        <span>{line.name} <small>{line.portion}</small> × {line.qty}</span>
+                                        <b>{money(line.price * line.qty)}</b>
+                                        <button type="button" onClick={() => setLines((current) => current.filter((_, i) => i !== index))} aria-label="شيل">×</button>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="sk-box-total"><span>الإجمالي</span><b>{money(total)} ج.م</b></div>
+                            <label className="sk-field"><span>رقم الترابيزة</span>
+                                <input inputMode="numeric" value={table} placeholder="مثلاً ١٢" onChange={(event) => setTable(event.target.value)} />
                             </label>
-                            <label><span>ملاحظات للشيف</span>
-                                <input value={note} placeholder="مثال: من غير مكسرات" onChange={(event) => setNote(event.target.value)} />
+                            <label className="sk-field"><span>حاجة تحب تكتبها على التورتة؟</span>
+                                <input value={note} placeholder="اكتب اللي تحبه" onChange={(event) => setNote(event.target.value)} />
                             </label>
+                            <button type="button" className="sk-send" onClick={sendOrder}>اقفل العلبة وابعت للكاشير وواتساب</button>
+                            <p className="sk-hint">{sent ? 'الطلب اتبعت للكاشير، وواتساب اتفتح.' : `بيروح للكاشير على طول: ${CASHIER_URL.replace('https://', '')}`}</p>
                         </div>
-                        <a className="sk-send" href={waLink} target="_blank" rel="noreferrer">ابعت الطلب على واتساب <i aria-hidden="true">↗</i></a>
-                        <p className="sk-fine">الطلب بيوصل للمحل برسالة واتساب فيها كل حاجة. الدفع في المكان.</p>
-                    </>}
-            </section>
+                    ) : null}
+                </section>
+            ) : null}
 
             <footer className="sk-foot">
+                <div className="sk-foot-art" aria-hidden="true">
+                    <img src={heroPhoto} alt="" />
+                </div>
                 <b>{SHOP_NAME}</b>
-                <span>١٢ شارع البرازيل · الزمالك · من ١٠ الصبح لـ ١٢ بالليل</span>
-                <p>صفحة تجريبية للعرض · الأسعار والأصناف للتوضيح فقط</p>
+                <p>١ شارع البرازيل · الزمالك · من ٩ الصبح لـ ١٢ بالليل</p>
+                <p className="sk-demo">صفحة تجريبية للعرض · الأسعار والأصناف للتوضيح فقط</p>
             </footer>
         </div>
     </FileCard>;

@@ -8,26 +8,28 @@ import shrimpPhoto from './photos/bhr-shrimp.jpg';
 /** رقم واتساب المطعم — كل عميل بياخد نسخة برقمه. */
 const SHOP_WHATSAPP = '201119522511';
 const SHOP_NAME = 'بحر';
+const CASHIER_TOPIC = 'qrq-sea-3h7c5b';
+const CASHIER_URL = 'https://files.instinct.com/jy6uijfzfw7n';
 
 type Item = { id: string; name: string; desc: string; price: number; perKilo?: boolean; photo?: string; group: 'grill' | 'fried' | 'cold' };
 
 const items: Item[] = [
     { id: 'bass', name: 'قاروص', desc: 'بيتشوى على الفحم بقشره. اللي بيسأل «فيها شوك؟» بياخدها من غير قشر.', price: 320, perKilo: true, photo: fishPhoto, group: 'grill' },
     { id: 'shrimp', name: 'جمبري جامبو', desc: 'مشوي بالليمون والزيت. بيخلص قبل ما الطبق التاني يوصل.', price: 480, perKilo: true, photo: shrimpPhoto, group: 'grill' },
-    { id: 'calamari', name: 'كاليماري', desc: 'مقرمش من بره وطري من جوه. بنقليه قدامك في نفس الطبق.', price: 240, perKilo: true, group: 'fried' },
-    { id: 'bolti', name: 'بلطي', desc: 'السمكة اللي الكل بيعرفها. محشية رز وشبت، وبتضحك وهي في الطبق.', price: 180, perKilo: true, group: 'grill' },
+    { id: 'calamari', name: 'كاليماري', desc: 'مقرمش من بره وطري من جوه.', price: 240, perKilo: true, group: 'fried' },
+    { id: 'bolti', name: 'بلطي', desc: 'محشية رز وشبت، وبتضحك وهي في الطبق.', price: 180, perKilo: true, group: 'grill' },
     { id: 'sardine', name: 'سردين', desc: 'صغير ومملح صح. بيتاكل بالعيش البلدي في ثانية.', price: 160, perKilo: true, group: 'grill' },
-    { id: 'ring', name: 'حلقات كاليماري', desc: 'مقلي ومغطى، وبيتبعت مع طرطور. اللي بيقوله «حبة بس» بيطلب تاني.', price: 210, group: 'fried' },
+    { id: 'ring', name: 'حلقات كاليماري', desc: 'مقلي ومغطى، وبيتبعت مع طرطور.', price: 210, group: 'fried' },
     { id: 'soup', name: 'شوربة سيفود', desc: 'شوربة سمك بالكريمة، بتدفّي وبتخلي القعدة تبدأ صح.', price: 90, group: 'cold' },
-    { id: 'salad', name: 'سلطة بحر', desc: 'جمبري وكاليماري على خس وليمون. خفيفة ومش بتبان.', price: 150, group: 'cold' },
+    { id: 'salad', name: 'سلطة بحر', desc: 'جمبري وكاليماري على خس وليمون.', price: 150, group: 'cold' },
     { id: 'rice', name: 'رز صيادية', desc: 'رز بالبصل المكرمل، لونه بني وطعمه اللي الناس بتفتكره من البيت.', price: 70, group: 'cold' },
     { id: 'tahina', name: 'طحينة سيفود', desc: 'طحينة بليمون زيادة. بتنزل مع العيش قبل أي حاجة.', price: 45, group: 'cold' },
 ];
 
 const weights = [
-    { id: 'q', label: 'ربع كيلو', factor: 0.25 },
-    { id: 'h', label: 'نص كيلو', factor: 0.5 },
-    { id: 'k', label: 'كيلو', factor: 1 },
+    { id: 'q', label: 'ربع كيلو', short: '¼', factor: 0.25 },
+    { id: 'h', label: 'نص كيلو', short: '½', factor: 0.5 },
+    { id: 'k', label: 'كيلو', short: '١', factor: 1 },
 ];
 
 const groups = [
@@ -38,63 +40,18 @@ const groups = [
 
 const money = (value: number) => Math.round(value).toLocaleString('en-US');
 
-function Waves() {
-    return <div className="bh-waves" aria-hidden="true">
-        <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
-            <path d="M0,52 C180,92 320,10 520,38 C720,66 900,96 1120,54 C1260,28 1370,44 1440,58 L1440,90 L0,90 Z" />
-        </svg>
-        <svg viewBox="0 0 1440 90" preserveAspectRatio="none" className="bh-waves-b">
-            <path d="M0,62 C220,30 380,86 620,60 C860,34 1020,80 1240,50 C1340,36 1400,52 1440,62 L1440,90 L0,90 Z" />
-        </svg>
-    </div>;
-}
-
-function Hero({ onOrder }: { onOrder: () => void }) {
-    return <header className="bh-hero">
-        <div className="bh-top">
-            <span className="bh-mark">بحر<span aria-hidden="true">.</span></span>
-            <span className="bh-today">صيد النهاردة <i aria-hidden="true" /> واصل الساعة ٦ الصبح</span>
-        </div>
-        <div className="bh-photo">
-            <img src={heroPhoto} alt="سفرة سمك على البحر" />
-            <Waves />
-        </div>
-        <div className="bh-card">
-            <p className="bh-eyebrow">SEAFOOD · الجونة</p>
-            <h1>السمك بييجي من البحر<br />وإحنا بنشويه</h1>
-            <p className="bh-sub">منيو النهاردة بيتكتب على حسب اللي طلع في الشبكة. اطلب من ترابيزتك، وإحنا بنزنه ونشويه قدامك.</p>
-            <div className="bh-actions">
-                <button type="button" className="bh-cta" onClick={onOrder}>شوف صيد النهاردة</button>
-                <span className="bh-price-note">الأسعار بالكيلو</span>
-            </div>
-        </div>
-    </header>;
-}
+type Line = { name: string; weight: string; price: number; qty: number };
 
 export function App() {
-    const [cart, setCart] = React.useState<Record<string, number>>({});
-    const [weight, setWeight] = React.useState('h');
+    const [group, setGroup] = React.useState('grill');
+    const [chosen, setChosen] = React.useState<Record<string, string>>({});
+    const [lines, setLines] = React.useState<Line[]>([]);
     const [table, setTable] = React.useState('');
     const [note, setNote] = React.useState('');
-    const [flash, setFlash] = React.useState('');
-    const orderRef = React.useRef<HTMLElement>(null);
+    const [slip, setSlip] = React.useState(false);
+    const [sent, setSent] = React.useState(false);
 
-    const factor = weights.find((row) => row.id === weight)?.factor ?? 0.5;
-    const priceOf = (item: Item) => item.perKilo ? item.price * factor : item.price;
-
-    const add = (id: string, qty = 1) => {
-        setCart((current) => {
-            const next = { ...current };
-            const value = (next[id] ?? 0) + qty;
-            if (value <= 0) delete next[id];
-            else next[id] = value;
-            return next;
-        });
-        setFlash(id);
-        window.setTimeout(() => setFlash(''), 380);
-    };
-
-    const lines = items.filter((item) => cart[item.id]).map((item) => ({ id: item.id, name: item.name, price: priceOf(item), qty: cart[item.id], perKilo: item.perKilo }));
+    const shown = items.filter((item) => item.group === group);
     const total = lines.reduce((sum, line) => sum + line.price * line.qty, 0);
     const count = lines.reduce((sum, line) => sum + line.qty, 0);
 
@@ -102,89 +59,141 @@ export function App() {
         `طلب من ${SHOP_NAME}`,
         `الترابيزة: ${table || 'غير محدد'}`,
         '',
-        ...lines.map((line) => `• ${line.name}${line.perKilo ? ` (${weights.find((row) => row.id === weight)?.label})` : ''} × ${line.qty} — ${money(line.price * line.qty)} ج.م`),
+        ...lines.map((line) => `• ${line.name}${line.weight ? ` (${line.weight})` : ''} × ${line.qty} — ${money(line.price * line.qty)} ج.م`),
         '',
         `الإجمالي: ${money(total)} ج.م`,
         note.trim() ? `ملاحظات: ${note.trim()}` : '',
     ].filter(Boolean).join('\n');
     const waLink = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(message)}`;
 
+    /* واتساب بيفتح الأول، وبعده الطلب بيروح للكاشير. لو التوبيك ما ردّش
+       أو النت قطع، الزرار لسه بيفتح واتساب — عمره ما يبقى ميت. */
+    const sendOrder = () => {
+        window.open(waLink, '_blank', 'noopener');
+        setSent(true);
+        try {
+            fetch(`https://ntfy.sh/${CASHIER_TOPIC}`, {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify({
+                    id: `sea-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+                    table: table || 'غير محدد',
+                    note: note.trim(),
+                    lines: lines.map((line) => ({ name: line.name, qty: line.qty, price: line.price })),
+                    total,
+                    at: Date.now(),
+                }),
+            }).catch(() => undefined);
+        } catch { /* الكاشير مش هيمنع الطلب */ }
+    };
+
+    const addToSlip = (item: Item) => {
+        const weightId = chosen[item.id] ?? (item.perKilo ? 'h' : '');
+        const weight = weights.find((row) => row.id === weightId);
+        const price = item.perKilo && weight ? Math.round(item.price * weight.factor) : item.price;
+        const label = weight ? weight.label : '';
+        setLines((current) => {
+            const at = current.findIndex((line) => line.name === item.name && line.weight === label);
+            if (at >= 0) {
+                const next = current.slice();
+                next[at] = { ...next[at], qty: next[at].qty + 1 };
+                return next;
+            }
+            return [...current, { name: item.name, weight: label, price, qty: 1 }];
+        });
+    };
+
     return <FileCard lang="ar" dir="rtl">
         <div className="bh">
-            <Hero onOrder={() => orderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-
-            <section className="bh-weight" aria-label="وزن السمك">
-                <div className="bh-weight-copy">
-                    <h2>بتاخد كام؟</h2>
-                    <p>الوزن بيتحدد هنا، والسعر بيتحسب على الكيلو اللي فوق.</p>
+            <header className="bh-board">
+                <div className="bh-top">
+                    <span className="bh-mark">بحر<span>.</span></span>
+                    <span className="bh-today"><i />صيد النهاردة · واصل ٦ الصبح</span>
                 </div>
-                <div className="bh-weights" role="group" aria-label="اختار الوزن">
-                    {weights.map((row) => <button key={row.id} type="button"
-                        className={weight === row.id ? 'bh-w is-on' : 'bh-w'}
-                        onClick={() => setWeight(row.id)}>{row.label}</button>)}
+                <h1>بورد الصيد</h1>
+                <p className="bh-sub">الأسعار بالكيلو، وانت بتختار الوزن. بنشيل لك السمكة قدام عينك.</p>
+                <div className="bh-strip">
+                    <div className="bh-strip-art"><img src={fishPhoto} alt="قاروص" /></div>
+                    <div className="bh-strip-art"><img src={shrimpPhoto} alt="جمبري" /></div>
+                    <div className="bh-strip-art"><img src={heroPhoto} alt="سفرة بحر" /></div>
                 </div>
-            </section>
+            </header>
 
-            <section className="bh-menu" id="menu" aria-label="المنيو">
-                {groups.map((group) => <div key={group.id} className="bh-group">
-                    <div className="bh-group-head">
-                        <h2>{group.label}</h2>
-                        <span>{items.filter((item) => item.group === group.id).length} أطباق</span>
-                    </div>
-                    <ul className="bh-list">
-                        {items.filter((item) => item.group === group.id).map((item, index) => <li key={item.id} className={`bh-row${flash === item.id ? ' is-flash' : ''}`} style={{ animationDelay: `${index * 60}ms` }}>
-                            {item.photo ? <img className="bh-thumb" src={item.photo} alt={item.name} /> : <span className="bh-thumb bh-thumb-mark" aria-hidden="true">◍</span>}
-                            <div className="bh-row-body">
-                                <div className="bh-row-top">
-                                    <h3>{item.name}</h3>
-                                    <b>{money(priceOf(item))} <small>ج.م{item.perKilo ? ' / ' + weights.find((row) => row.id === weight)?.label : ''}</small></b>
-                                </div>
-                                <p>{item.desc}</p>
-                            </div>
-                            <button type="button" className="bh-add" onClick={() => add(item.id)} aria-label={`ضيف ${item.name}`}>+</button>
-                        </li>)}
-                    </ul>
-                </div>)}
-            </section>
+            <div className="bh-tabs" role="tablist" aria-label="أقسام">
+                {groups.map((row) => (
+                    <button key={row.id} type="button" role="tab" aria-selected={group === row.id}
+                        className={group === row.id ? 'bh-tab is-on' : 'bh-tab'}
+                        onClick={() => setGroup(row.id)}>{row.label}</button>
+                ))}
+            </div>
 
-            <section className="bh-order" id="order" ref={orderRef as React.RefObject<HTMLElement>} aria-label="طلبك">
-                <div className="bh-order-head">
-                    <h2>طلبك</h2>
-                    <span>{count ? `أصناف: ${count}` : 'لسه فاضي'}</span>
-                </div>
-                {lines.length === 0
-                    ? <p className="bh-empty">اختار سمكة أو طبق، وهيتجمع هنا. الوزن اللي اختارته فوق بيتطبق على السمك بس.</p>
-                    : <>
-                        <ul className="bh-lines">
-                            {lines.map((line) => <li key={line.id}>
-                                <span>{line.name}{line.perKilo ? <em> · {weights.find((row) => row.id === weight)?.label}</em> : null}</span>
-                                <span className="bh-step">
-                                    <button type="button" aria-label={`زيادة ${line.name}`} onClick={() => add(line.id, 1)}>+</button>
-                                    <b>{line.qty}</b>
-                                    <button type="button" aria-label={`تقليل ${line.name}`} onClick={() => add(line.id, -1)}>−</button>
-                                </span>
-                                <i>{money(line.price * line.qty)} ج.م</i>
-                            </li>)}
-                        </ul>
-                        <div className="bh-total"><span>الإجمالي التقديري</span><b key={total}>{money(total)} ج.م</b></div>
-                        <p className="bh-total-note">الوزن النهائي بيتحدد على الميزان قدامك، والفاتورة بتتظبط عليه.</p>
-                        <div className="bh-fields">
-                            <label><span>رقم الترابيزة</span>
-                                <input inputMode="numeric" value={table} placeholder="١٢" onChange={(event) => setTable(event.target.value)} />
-                            </label>
-                            <label><span>ملاحظات</span>
-                                <input value={note} placeholder="مثال: سمك مشوي من غير شطة" onChange={(event) => setNote(event.target.value)} />
-                            </label>
+            <ul className="bh-rows">
+                {shown.map((item, index) => {
+                    const weightId = chosen[item.id] ?? (item.perKilo ? 'h' : '');
+                    const weight = weights.find((row) => row.id === weightId);
+                    const price = item.perKilo && weight ? Math.round(item.price * weight.factor) : item.price;
+                    return <li key={item.id} className="bh-row" style={{ animationDelay: `${index * 40}ms` }}>
+                        <div className="bh-row-top">
+                            <b>{item.name}</b>
+                            <span className="bh-price">{money(price)} <small>ج.م</small></span>
                         </div>
-                        <a className="bh-send" href={waLink} target="_blank" rel="noreferrer">ابعت الطلب على واتساب <i aria-hidden="true">↗</i></a>
-                        <p className="bh-fine">الطلب بيوصل للمطعم برسالة واتساب فيها كل حاجة. الدفع في المكان.</p>
-                    </>}
-            </section>
+                        <p className="bh-desc">{item.desc}</p>
+                        <div className="bh-row-foot">
+                            {item.perKilo ? (
+                                <div className="bh-weights" role="radiogroup" aria-label={`وزن ${item.name}`}>
+                                    {weights.map((row) => (
+                                        <button key={row.id} type="button" role="radio" aria-checked={weightId === row.id}
+                                            className={weightId === row.id ? 'bh-weight is-on' : 'bh-weight'}
+                                            onClick={() => setChosen((current) => ({ ...current, [item.id]: row.id }))}>
+                                            {row.short}
+                                        </button>
+                                    ))}
+                                    <span className="bh-perkilo">{money(item.price)} / كيلو</span>
+                                </div>
+                            ) : <span className="bh-perkilo">بالطبق</span>}
+                            <button type="button" className="bh-add" onClick={() => addToSlip(item)}>حط في الميزان</button>
+                        </div>
+                    </li>;
+                })}
+            </ul>
+
+            {count ? (
+                <section className={slip ? 'bh-slip is-open' : 'bh-slip'} aria-label="الميزان">
+                    <button type="button" className="bh-slip-head" onClick={() => setSlip((value) => !value)}>
+                        <b>الميزان</b>
+                        <span>{count} حاجة · {money(total)} ج.م</span>
+                        <i aria-hidden="true">{slip ? '▲' : '▼'}</i>
+                    </button>
+                    {slip ? (
+                        <div className="bh-slip-body">
+                            <ul>
+                                {lines.map((line, index) => (
+                                    <li key={index}>
+                                        <span>{line.name}{line.weight ? <small> {line.weight}</small> : null} × {line.qty}</span>
+                                        <b>{money(line.price * line.qty)}</b>
+                                        <button type="button" onClick={() => setLines((current) => current.filter((_, i) => i !== index))} aria-label="شيل">×</button>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="bh-total"><span>الإجمالي</span><b>{money(total)} ج.م</b></div>
+                            <label className="bh-field"><span>رقم الترابيزة</span>
+                                <input inputMode="numeric" value={table} placeholder="مثلاً ٢" onChange={(event) => setTable(event.target.value)} />
+                            </label>
+                            <label className="bh-field"><span>ملاحظات</span>
+                                <input value={note} placeholder="من غير شطة؟ زيادة ليمون؟" onChange={(event) => setNote(event.target.value)} />
+                            </label>
+                            <button type="button" className="bh-send" onClick={sendOrder}>ابعت الفاتورة للكاشير وواتساب</button>
+                            <p className="bh-hint">{sent ? 'الفاتورة اتبعتت للكاشير، وواتساب اتفتح.' : `بيروح للكاشير على طول: ${CASHIER_URL.replace('https://', '')}`}</p>
+                        </div>
+                    ) : null}
+                </section>
+            ) : null}
 
             <footer className="bh-foot">
                 <b>{SHOP_NAME}</b>
-                <span>مارينا الجونة · من ١ الظهر لـ ١٢ بالليل</span>
-                <p>صفحة تجريبية للعرض · الأسعار والأصناف للتوضيح فقط</p>
+                <p>كورنيش المعادي · من ١٢ الضهر لـ ١ بعد نص الليل</p>
+                <p className="bh-demo">صفحة تجريبية للعرض · الأسعار والأصناف للتوضيح فقط</p>
             </footer>
         </div>
     </FileCard>;
