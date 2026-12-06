@@ -267,7 +267,7 @@ export function App() {
             {count && stage === 'browse' ? (
                 <div className="jq-cartbar">
                     <span>{count} كوباية · {money(total)} ج.م</span>
-                    <button type="button" onClick={() => { setSent(false); setStage('order'); }}>راجع الطلب</button>
+                    <button type="button" onClick={() => { setSend({ phase: 'idle' }); orderId.current = ''; setStage('order'); }}>راجع الطلب</button>
                 </div>
             ) : null}
 
