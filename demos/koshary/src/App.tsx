@@ -4,12 +4,9 @@ import { FileCard } from '@instinct/files';
 import heroPhoto from './photos/ks-hero.jpg';
 import bowlPhoto from './photos/ks-bowl.jpg';
 import tameyaPhoto from './photos/ks-tameya.jpg';
+import { CASHIER_URL, ORDER_CHANNEL, SHOP_WHATSAPP } from './channel';
 
-/** رقم واتساب المحل — كل عميل بياخد نسخة برقمه. */
-const SHOP_WHATSAPP = '201119522511';
 const SHOP_NAME = 'كشري الحاج سيد';
-const CASHIER_TOPIC = 'qrq-koshary-6n8v2y';
-const CASHIER_URL = 'https://files.instinct.com/quyqwzrfpft8';
 
 const plates = [
     { id: 'small', name: 'طبق صغير', price: 25, line: 'للواحد اللي بيقول «أنا شبعان»' },
@@ -81,7 +78,7 @@ export function App() {
         window.open(waLink, '_blank', 'noopener');
         setSent(true);
         try {
-            fetch(`https://ntfy.sh/${CASHIER_TOPIC}`, {
+            fetch(`https://ntfy.sh/${ORDER_CHANNEL}`, {
                 method: 'POST',
                 keepalive: true,
                 headers: { 'Content-Type': 'text/plain' },

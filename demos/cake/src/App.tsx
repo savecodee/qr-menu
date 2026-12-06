@@ -4,12 +4,9 @@ import { FileCard } from '@instinct/files';
 import heroPhoto from './photos/ck-hero.jpg';
 import pistachioPhoto from './photos/ck-pistachio.jpg';
 import tartPhoto from './photos/ck-tart.jpg';
+import { CASHIER_URL, ORDER_CHANNEL, SHOP_WHATSAPP } from './channel';
 
-/** رقم واتساب المحل — كل عميل بياخد نسخة برقمه. */
-const SHOP_WHATSAPP = '201119522511';
 const SHOP_NAME = 'سكر زيادة';
-const CASHIER_TOPIC = 'qrq-cake-9t5w3r';
-const CASHIER_URL = 'https://files.instinct.com/9gdwf5x0d2dp';
 
 type Item = { id: string; name: string; desc: string; price: number; unit: string; photo?: string; glyph: string; group: 'cake' | 'tart' | 'box' };
 
@@ -78,7 +75,7 @@ export function App() {
         window.open(waLink, '_blank', 'noopener');
         setSent(true);
         try {
-            fetch(`https://ntfy.sh/${CASHIER_TOPIC}`, {
+            fetch(`https://ntfy.sh/${ORDER_CHANNEL}`, {
                 method: 'POST',
                 keepalive: true,
                 headers: { 'Content-Type': 'text/plain' },

@@ -3,12 +3,9 @@ import { FileCard } from '@instinct/files';
 
 import mangoPhoto from './photos/js-mango.jpg';
 import berryPhoto from './photos/js-berry.jpg';
+import { CASHIER_URL, ORDER_CHANNEL, SHOP_WHATSAPP } from './channel';
 
-/** رقم واتساب المحل — كل عميل بياخد نسخة برقمه. */
-const SHOP_WHATSAPP = '201119522511';
 const SHOP_NAME = 'شربات';
-const CASHIER_TOPIC = 'qrq-juice-4m2p8q';
-const CASHIER_URL = 'https://files.instinct.com/z3oezjhp4gog';
 
 type Item = { id: string; name: string; desc: string; price: number; unit: string; photo?: string; emoji: string; group: 'juice' | 'smoothie' | 'hot' };
 
@@ -84,7 +81,7 @@ export function App() {
         window.open(waLink, '_blank', 'noopener');
         setSent(true);
         try {
-            fetch(`https://ntfy.sh/${CASHIER_TOPIC}`, {
+            fetch(`https://ntfy.sh/${ORDER_CHANNEL}`, {
                 method: 'POST',
                 keepalive: true,
                 headers: { 'Content-Type': 'text/plain' },

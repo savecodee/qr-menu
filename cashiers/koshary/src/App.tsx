@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FileCard } from '@instinct/files';
+import { ORDER_CHANNEL } from './channel';
 
-/** توبيك الطلبات — خاص بالمطعم ده لوحده. */
-const TOPIC = 'qrq-koshary-6n8v2y';
+const TOPIC = ORDER_CHANNEL;
 const SHOP = 'كشري الحاج سيد';
 
 type Line = { name: string; qty: number; price: number };

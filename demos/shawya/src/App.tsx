@@ -6,12 +6,9 @@ import koftaPhoto from './photos/gr-kofta.jpg';
 import tawookPhoto from './photos/gr-tawook.jpg';
 import mixPhoto from './photos/gr-mix.jpg';
 import lambPhoto from './photos/gr-lamb.jpg';
+import { CASHIER_URL, ORDER_CHANNEL, SHOP_WHATSAPP } from './channel';
 
-/** رقم واتساب المطعم — كل عميل بياخد نسخة برقمه. */
-const SHOP_WHATSAPP = '201119522511';
 const SHOP_NAME = 'شويّة';
-const CASHIER_TOPIC = 'qrq-shawya-7f3k9x';
-const CASHIER_URL = 'https://files.instinct.com/s8jqegjd80sf';
 
 type Item = { id: string; name: string; desc: string; price: number; unit?: string; photo?: string; num: string; hot?: boolean };
 
@@ -84,7 +81,7 @@ export function App() {
         window.open(waLink, '_blank', 'noopener');
         setSent(true);
         try {
-            fetch(`https://ntfy.sh/${CASHIER_TOPIC}`, {
+            fetch(`https://ntfy.sh/${ORDER_CHANNEL}`, {
                 method: 'POST',
                 keepalive: true,
                 headers: { 'Content-Type': 'text/plain' },

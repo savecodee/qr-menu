@@ -4,12 +4,9 @@ import { FileCard } from '@instinct/files';
 import heroPhoto from './photos/bhr-hero.jpg';
 import fishPhoto from './photos/bhr-fish.jpg';
 import shrimpPhoto from './photos/bhr-shrimp.jpg';
+import { CASHIER_URL, ORDER_CHANNEL, SHOP_WHATSAPP } from './channel';
 
-/** رقم واتساب المطعم — كل عميل بياخد نسخة برقمه. */
-const SHOP_WHATSAPP = '201119522511';
 const SHOP_NAME = 'بحر';
-const CASHIER_TOPIC = 'qrq-sea-3h7c5b';
-const CASHIER_URL = 'https://files.instinct.com/jy6uijfzfw7n';
 
 type Item = { id: string; name: string; desc: string; price: number; perKilo?: boolean; photo?: string; group: 'grill' | 'fried' | 'cold' };
 
@@ -72,7 +69,7 @@ export function App() {
         window.open(waLink, '_blank', 'noopener');
         setSent(true);
         try {
-            fetch(`https://ntfy.sh/${CASHIER_TOPIC}`, {
+            fetch(`https://ntfy.sh/${ORDER_CHANNEL}`, {
                 method: 'POST',
                 keepalive: true,
                 headers: { 'Content-Type': 'text/plain' },
