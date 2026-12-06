@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FileCard } from '@instinct/files';
 import { ORDER_CHANNEL } from './channel';
+import { startFeed, type FeedStatus } from './feed';
 
 const TOPIC = ORDER_CHANNEL;
 const SHOP = 'سكر زيادة';
+const SEEN_KEY = `qrmenu-seen-${TOPIC}`;
 
 type Line = { name: string; qty: number; price: number };
 type Order = {
@@ -18,51 +20,58 @@ type Order = {
 
 const money = (n: number) => n.toLocaleString('en-US');
 
+const STATUS: Record<FeedStatus, string> = {
+    on: 'متصل',
+    wait: 'بيحاول يتصل',
+    busy: 'السيرفر مزنوق — بنهدي',
+    paused: 'موقوف مؤقتًا',
+};
+
+/* الطلبات اللي الشاشة شافتها قبل كده، عشان لو الصفحة اتعملها reload
+   مايتعرضش نفس الطلب مرتين. */
+const loadSeen = (): string[] => {
+    try {
+        const raw = window.localStorage.getItem(SEEN_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.filter((id) => typeof id === 'string') : [];
+    } catch {
+        return [];
+    }
+};
+
 export function App() {
     const [orders, setOrders] = useState<Order[]>([]);
     const [flash, setFlash] = useState('');
-    const [conn, setConn] = useState<'on' | 'wait'>('wait');
-    const seen = useRef<Set<string>>(new Set());
-    const last = useRef<number>(Math.floor(Date.now() / 1000) - 3600);
+    const [status, setStatus] = useState<FeedStatus>('wait');
+    const seen = useRef<Set<string>>(new Set(loadSeen()));
 
     useEffect(() => {
-        let alive = true;
-        const pull = async () => {
-            try {
-                const res = await fetch(`https://ntfy.sh/${TOPIC}/json?poll=1&since=${last.current}`);
-                if (!res.ok) throw new Error('bad');
-                const text = await res.text();
-                const rows = text.split('\n').filter(Boolean).map((line) => { try { return JSON.parse(line); } catch { return null; } });
-                rows.forEach((row: any) => {
-                    if (!row || row.event !== 'message' || !row.message) return;
-                    if (row.time) last.current = Math.max(last.current, row.time);
-                    let data: any = null;
-                    try { data = JSON.parse(row.message); } catch { return; }
-                    if (!data || !data.id || seen.current.has(data.id)) return;
-                    seen.current.add(data.id);
-                    const order: Order = {
-                        id: String(data.id),
-                        table: String(data.table || '—'),
-                        note: String(data.note || ''),
-                        lines: Array.isArray(data.lines) ? data.lines : [],
-                        total: Number(data.total) || 0,
-                        at: Number(data.at) || (row.time || 0) * 1000,
-                        state: 'new',
-                    };
-                    if (alive) {
-                        setOrders((current) => [order, ...current]);
-                        setFlash(order.id);
-                        window.setTimeout(() => setFlash(''), 900);
-                    }
-                });
-                if (alive) setConn('on');
-            } catch {
-                if (alive) setConn('wait');
-            }
-        };
-        pull();
-        const timer = window.setInterval(pull, 5000);
-        return () => { alive = false; window.clearInterval(timer); };
+        const stop = startFeed({
+            topic: TOPIC,
+            onStatus: (next) => setStatus(next),
+            onMessage: (data) => {
+                const id = String(data.id);
+                if (seen.current.has(id)) return;
+                seen.current.add(id);
+                try {
+                    window.localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seen.current).slice(-300)));
+                } catch { /* التخزين المحلي ممكن يكون مقفول — مش مشكلة */ }
+
+                const order: Order = {
+                    id,
+                    table: String(data.table || '—'),
+                    note: String(data.note || ''),
+                    lines: Array.isArray(data.lines) ? data.lines : [],
+                    total: Number(data.total) || 0,
+                    at: Number(data.at) || Date.now(),
+                    state: 'new',
+                };
+                setOrders((current) => [order, ...current]);
+                setFlash(order.id);
+                window.setTimeout(() => setFlash(''), 900);
+            },
+        });
+        return stop;
     }, []);
 
     const setState = (id: string, state: Order['state']) =>
@@ -78,6 +87,8 @@ export function App() {
         };
     }, [orders]);
 
+    const liveClass = status === 'on' ? 'cs-live' : status === 'paused' ? 'cs-live is-paused' : status === 'busy' ? 'cs-live is-busy' : 'cs-live is-wait';
+
     return <FileCard lang="ar" dir="rtl">
         <div className="cs">
             <header className="cs-top">
@@ -85,8 +96,8 @@ export function App() {
                     <p className="cs-kicker">كاشير {SHOP}</p>
                     <h1>الطلبات اللي جاية</h1>
                 </div>
-                <span className={conn === 'on' ? 'cs-live' : 'cs-live is-wait'}>
-                    <i />{conn === 'on' ? 'متصل' : 'بيحاول يتصل'}
+                <span className={liveClass}>
+                    <i />{STATUS[status]}
                 </span>
             </header>
 
@@ -141,6 +152,7 @@ export function App() {
 
             <footer className="cs-foot">
                 <p>الدفع في المطعم بس. الكاشير بيسجل الطلب، والفلوس بتتحصل على الترابيزة.</p>
+                <p>الشاشة بتسأل القناة كل ٥ ثواني وقت الحركة، وبتهدي لحد ٢٠ ثانية وقت الهدوء، وبتوقف خالص لو التاب في الخلفية.</p>
                 <p className="cs-demo">نسخة تجريبية لـ {SHOP} — الأرقام والأصناف تجريبية.</p>
             </footer>
         </div>

@@ -5,6 +5,7 @@ import heroPhoto from './photos/ks-hero.jpg';
 import bowlPhoto from './photos/ks-bowl.jpg';
 import tameyaPhoto from './photos/ks-tameya.jpg';
 import { CASHIER_URL, ORDER_CHANNEL, SHOP_WHATSAPP } from './channel';
+import { deliverOrder, OrderPanel, type SendState } from './order';
 
 const SHOP_NAME = 'كشري الحاج سيد';
 
@@ -49,7 +50,8 @@ export function App() {
     const [picked, setPicked] = React.useState<Record<string, number>>({});
     const [table, setTable] = React.useState('');
     const [note, setNote] = React.useState('');
-    const [sent, setSent] = React.useState(false);
+    const [send, setSend] = React.useState<SendState>({ phase: 'idle' });
+    const orderId = React.useRef('');
 
     const plateRow = plates.find((row) => row.id === plate) ?? plates[1];
     const extras = [...sides, ...drinks];
@@ -72,27 +74,35 @@ export function App() {
     ].filter(Boolean).join('\n');
     const waLink = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(message)}`;
 
-    /* واتساب بيفتح الأول، وبعده الطلب بيروح للكاشير. لو التوبيك ما ردّش
-       أو النت قطع، الزرار لسه بيفتح واتساب — عمره ما يبقى ميت. */
-    const sendOrder = () => {
-        window.open(waLink, '_blank', 'noopener');
-        setSent(true);
-        try {
-            fetch(`https://ntfy.sh/${ORDER_CHANNEL}`, {
-                method: 'POST',
-                keepalive: true,
-                headers: { 'Content-Type': 'text/plain' },
-                body: JSON.stringify({
-                    id: `koshary-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
-                    table: table || 'غير محدد',
-                    note: note.trim(),
-                    lines: lines.map((line) => ({ name: line.name, qty: line.qty, price: line.price })),
-                    total,
-                    at: Date.now(),
-                }),
-            }).catch(() => undefined);
-        } catch { /* الكاشير مش هيمنع الطلب */ }
+    /* مفيش "تم" غير لما نتأكد. الكود القديم كان بيفتح واتساب ويعلّم
+       "اتبعت" قبل ما يعرف إذا كان الطلب وصل، فكان ممكن يضيع في صمت.
+       دلوقتي: بنبعت، وبنقرا القناة تاني نتأكد إن الطلب محفوظ فيها، وبعدها
+       بس بنقول للعميل إنه وصل. لو فشل، السلة بتفضل زي ما هي والزرار
+       بيبقى فيه "جرّب تاني" + واتساب المحل. */
+    const sendOrder = async () => {
+        if (send.phase === 'sending') return;
+        /* نفس الـ id لو العميل جرّب تاني، عشان الكاشير مايعرضش الطلب مرتين. */
+        if (!orderId.current) orderId.current = `koshary-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        setSend({ phase: 'sending' });
+        const result = await deliverOrder(ORDER_CHANNEL, {
+            id: orderId.current,
+            table: table || 'غير محدد',
+            note: note.trim(),
+            lines: lines.map((line) => ({ name: line.name, qty: line.qty, price: line.price })),
+            total,
+            at: Date.now(),
+        });
+        setSend(result.ok ? { phase: 'ok', id: result.id } : { phase: 'fail', reason: result.reason, status: result.status });
     };
+
+    /* لو العميل عدّل السلة أو الترابيزة، الحالة القديمة مالهاش لازمة. */
+    const cartKey = `${table}|${note}|${lines.map((line) => `${line.name}×${line.qty}`).join('|')}`;
+    React.useEffect(() => {
+        if (send.phase === 'ok' || send.phase === 'fail') {
+            orderId.current = '';
+            setSend({ phase: 'idle' });
+        }
+    }, [cartKey]);
 
     const bump = (id: string, delta: number) => {
         setPicked((current) => {
@@ -212,8 +222,9 @@ export function App() {
                     <label className="kw-field"><span>ملاحظات</span>
                         <input value={note} placeholder="شطة زيادة؟ من غير بصل؟" onChange={(event) => setNote(event.target.value)} />
                     </label>
-                    <button type="button" className="kw-send" onClick={sendOrder}>ابعت الطلب للكاشير وعلى واتساب</button>
-                    <p className="kw-hint">{sent ? 'الطلب اتبعت للكاشير، وواتساب اتفتح.' : `بيروح للكاشير على طول: ${CASHIER_URL.replace('https://', '')}`}</p>
+                    <button type="button" className="kw-send" onClick={sendOrder} disabled={send.phase === 'sending'}>{send.phase === 'sending' ? 'بنبعت…' : 'ابعت الطلب للكاشير'}</button>
+                    <OrderPanel state={send} waHref={waLink} onRetry={sendOrder} />
+                    <p className="kw-hint">{`بيروح للكاشير على طول: ${CASHIER_URL.replace('https://', '')}`}</p>
                     <button type="button" className="kw-back" onClick={() => setStep(2)}>→ رجوع للإضافات</button>
                 </section>
             ) : null}

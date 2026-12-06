@@ -1,0 +1,48 @@
+/* ---------- حالة إرسال الطلب (نفس البلوك في الخمس منيوهات) ---------- */
+.ord {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid #e2d8cd;
+    background: #fff;
+    color: #1c1a18;
+    font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: start;
+}
+.ord b { font-size: 15px; }
+.ord p { margin: 0; font-size: 13.5px; opacity: .82; }
+.ord-wait { flex-direction: row; align-items: center; gap: 10px; background: #fffaf0; border-color: #e8dcc4; }
+.ord-dot {
+    flex: 0 0 auto;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid #c9a227;
+    border-top-color: transparent;
+    animation: ord-spin .8s linear infinite;
+}
+@keyframes ord-spin { to { transform: rotate(360deg); } }
+.ord-ok { background: #f2fbf4; border-color: #b7e0c4; }
+.ord-ok b { color: #12683a; }
+.ord-bad { background: #fdf3f1; border-color: #f0c0b8; }
+.ord-bad b { color: #a3271a; }
+.ord-why { font-size: 12.5px; opacity: .7; }
+.ord-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ord-actions button, .ord-actions a {
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-decoration: none;
+}
+.ord-actions button:active, .ord-actions a:active { transform: scale(.97); }
+.ord-retry { background: #1c1a18; color: #fff; }
+.ord-wa { background: #1f9d55; color: #fff; }
+.ord-link { font-size: 13px; color: #0b6b7a; text-decoration: underline; align-self: flex-start; }

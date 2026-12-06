@@ -59,6 +59,27 @@ const shimPlugin = {
     },
 };
 
+/* الملفات المشتركة (order.tsx / order.css / feed.ts) متكررة في الخمس نسخ
+   عن قصد: كل منيو وكل كاشير لازم يفضل قائم بذاته عشان scripts/new-instance.mjs
+   ينسخه لوحده. الفحص ده بيمنع إن حد يعدّل نسخة واحدة ويسيب الباقي. */
+const sharedFiles = [
+    ['demos', 'src/order.tsx'],
+    ['demos', 'src/order.css'],
+    ['cashiers', 'src/feed.ts'],
+];
+for (const [dir, file] of sharedFiles) {
+    const kind = dir === 'demos' ? 'menu' : 'cashier';
+    const names = apps.filter((app) => app.kind === kind).map((app) => app.name);
+    const first = readFileSync(path.join(ROOT, dir, names[0], file), 'utf8');
+    for (const name of names.slice(1)) {
+        if (readFileSync(path.join(ROOT, dir, name, file), 'utf8') !== first) {
+            console.error(`✗ ${dir}/${name}/${file} مختلف عن ${dir}/${names[0]}/${file}`);
+            console.error('  الملفات دي المفروض تفضل متطابقة — انسخ النسخة الصح على الباقي قبل البناء.');
+            process.exit(1);
+        }
+    }
+}
+
 rmSync(OUT, { recursive: true, force: true });
 
 for (const app of apps) {

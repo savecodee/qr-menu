@@ -49,3 +49,7 @@ body{margin:0;background:var(--bg);color:var(--txt);font-family:"Cairo","Tajawal
 .cs-foot{margin-top:6px;font-size:12px;color:var(--mut);line-height:1.7}
 .cs-foot p{margin:0}
 .cs-demo{opacity:.65}
+.cs-live.is-busy{color:#ff9a8a;background:#2a1512;border-color:#4a221c}
+.cs-live.is-busy i{background:#ff9a8a;animation:none}
+.cs-live.is-paused{color:#9a8f86;background:#1a1614;border-color:#2c2521}
+.cs-live.is-paused i{background:#9a8f86;animation:none}
