@@ -1,0 +1,13 @@
+{
+  "name": "qr-menu",
+  "private": true,
+  "description": "منيو QR — خمس منيوهات + شاشات كاشير، ونسخة static منهم في docs/ على GitHub Pages",
+  "scripts": {
+    "build": "node build/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

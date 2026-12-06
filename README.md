@@ -83,6 +83,20 @@ node scripts/new-instance.mjs cafe-nour --from juice    # تصميم تاني
 
 الملف `file.json` جوه كل منيو وكل كاشير فيه `{"origins": ["https://ntfy.sh"]}` عشان الصفحة يكون مسموح لها تكلم القناة.
 
+## بناء صفحات الديمو (docs/)
+
+لينكات الديمو اللي فوق بتتقدم من مجلد `docs/` على GitHub Pages. لو غيّرت أي حاجة في `demos/` أو `cashiers/`، لازم تعيد البناء وتعمل commit، وإلا اللينك هيفضل على النسخة القديمة:
+
+```bash
+npm install
+npm run build          # بيكتب docs/ من الكود
+git add docs
+git commit -m "ديمو محدّث"
+git push
+```
+
+`build/build.mjs` بيبني كل منيو وكل كاشير لوحده بـ esbuild، و`build/shim-files.tsx` بديل لحزمة `@instinct/files` الداخلية (FileCard و FileRouter). صفحة الديمو الرئيسية هي `docs/index.html`.
+
 ## QR للطباعة
 
 في مجلد `qr/` خمس صور QR جاهزة للطباعة (بتاعة الديمو، بتفتح لينكات الديمو):
