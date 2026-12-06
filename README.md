@@ -22,11 +22,13 @@
 
 | # | المنيو | نوع البزنس | الشكل | لينك |
 |---|--------|------------|-------|------|
-| 1 | شويّة | مشويات | بوستر: صورة نار كبيرة والاسم فوقها، وبعدين قائمة حيطة بأرقام (٠١، ٠٢…) | https://files.instinct.com/aeusqf0s3nrx |
-| 2 | شربات | عصائر وكافيه | بحث فوري + أقسام + اختيار الحجم والإضافات في شيت | https://files.instinct.com/q0pbx8qi5e6p |
-| 3 | سكر زيادة | حلويات وباتيسري | جاليري صور على عمودين، تختار القطعة أو بوكس ٦ / بوكس ١٢ | https://files.instinct.com/vdnop2738rnx |
-| 4 | كشري الحاج سيد | أكل شعبي | ويزارد ٣ خطوات: الطبق ← الإضافات ← المراجعة، وفي الآخر تيكيت | https://files.instinct.com/181stcvytxfl |
-| 5 | بحر | سمك ومأكولات بحرية | بورد سوق بالكيلو، تختار الوزن (¼ / ½ / ١) والميزان بيجمع | https://files.instinct.com/v66z18yu4gnm |
+| 1 | شويّة | مشويات | بوستر: صورة نار كبيرة والاسم فوقها، وبعدين قائمة حيطة بأرقام (٠١، ٠٢…) | https://savecodee.github.io/qr-menu/menu/shawya/ |
+| 2 | شربات | عصائر وكافيه | بحث فوري + أقسام + اختيار الحجم والإضافات في شيت | https://savecodee.github.io/qr-menu/menu/juice/ |
+| 3 | سكر زيادة | حلويات وباتيسري | جاليري صور على عمودين، تختار القطعة أو بوكس ٦ / بوكس ١٢ | https://savecodee.github.io/qr-menu/menu/cake/ |
+| 4 | كشري الحاج سيد | أكل شعبي | ويزارد ٣ خطوات: الطبق ← الإضافات ← المراجعة، وفي الآخر تيكيت | https://savecodee.github.io/qr-menu/menu/koshary/ |
+| 5 | بحر | سمك ومأكولات بحرية | بورد سوق بالكيلو، تختار الوزن (¼ / ½ / ١) والميزان بيجمع | https://savecodee.github.io/qr-menu/menu/sea/ |
+
+> كل اللينكات دي مفتوحة لأي حد من غير تسجيل دخول، ومستضافة مجانًا على GitHub Pages. صفحة الديمو الرئيسية: https://savecodee.github.io/qr-menu/
 
 > الديمو للعرض بس. الأصناف والأسعار والصور وأرقام الواتساب كلها وهمية، والأوردرات بتروح على قناة ديمو عامة اسمها بيبدأ بـ `qrmenu-demo-` — أي حد يعرفها مش هيلاقي غير طلبات وهمية. متستخدمهاش لمحل حقيقي.
 
@@ -34,11 +36,11 @@
 
 | المنيو | شاشة الكاشير |
 |--------|---------------|
-| شويّة | https://files.instinct.com/s8jqegjd80sf |
-| شربات | https://files.instinct.com/z3oezjhp4gog |
-| سكر زيادة | https://files.instinct.com/9gdwf5x0d2dp |
-| كشري | https://files.instinct.com/quyqwzrfpft8 |
-| بحر | https://files.instinct.com/jy6uijfzfw7n |
+| شويّة | https://savecodee.github.io/qr-menu/cashier/shawya/ |
+| شربات | https://savecodee.github.io/qr-menu/cashier/juice/ |
+| سكر زيادة | https://savecodee.github.io/qr-menu/cashier/cake/ |
+| كشري | https://savecodee.github.io/qr-menu/cashier/koshary/ |
+| بحر | https://savecodee.github.io/qr-menu/cashier/sea/ |
 
 ## إزاي تعمل نسخة لمحل جديد
 

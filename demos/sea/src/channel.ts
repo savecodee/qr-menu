@@ -13,7 +13,7 @@
 export const ORDER_CHANNEL = 'qrmenu-demo-sea-fake-data';
 
 /* لينك شاشة الكاشير. اللي تحت بتاع الديمو، وبيتبدل بلينك كاشير المحل في نسخته. */
-export const CASHIER_URL = 'https://files.instinct.com/jy6uijfzfw7n';
+export const CASHIER_URL = 'https://savecodee.github.io/qr-menu/cashier/sea/';
 
 /* رقم وهمي — بيتغير لرقم المحل. */
 export const SHOP_WHATSAPP = '201000000000';

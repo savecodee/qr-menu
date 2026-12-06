@@ -13,7 +13,7 @@
 export const ORDER_CHANNEL = 'qrmenu-demo-cake-fake-data';
 
 /* لينك شاشة الكاشير. اللي تحت بتاع الديمو، وبيتبدل بلينك كاشير المحل في نسخته. */
-export const CASHIER_URL = 'https://files.instinct.com/9gdwf5x0d2dp';
+export const CASHIER_URL = 'https://savecodee.github.io/qr-menu/cashier/cake/';
 
 /* رقم وهمي — بيتغير لرقم المحل. */
 export const SHOP_WHATSAPP = '201000000000';

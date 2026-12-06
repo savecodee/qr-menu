@@ -13,7 +13,7 @@
 export const ORDER_CHANNEL = 'qrmenu-demo-juice-fake-data';
 
 /* لينك شاشة الكاشير. اللي تحت بتاع الديمو، وبيتبدل بلينك كاشير المحل في نسخته. */
-export const CASHIER_URL = 'https://files.instinct.com/z3oezjhp4gog';
+export const CASHIER_URL = 'https://savecodee.github.io/qr-menu/cashier/juice/';
 
 /* رقم وهمي — بيتغير لرقم المحل. */
 export const SHOP_WHATSAPP = '201000000000';
