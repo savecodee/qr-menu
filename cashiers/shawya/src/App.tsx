@@ -5,7 +5,14 @@ import { startFeed, type FeedStatus } from './feed';
 
 const TOPIC = ORDER_CHANNEL;
 const SHOP = 'شويّة';
-const SEEN_KEY = `qrmenu-seen-${TOPIC}`;
+/* الطلبات اللي على الشاشة بتتخزن في المتصفح، عشان الـ reload مايضيّعش
+   الشاشة: اللي اتقبل يفضل مقبول، والعدادات والخزنة مايبدأوش من الصفر. */
+const ORDERS_KEY = `qrmenu-orders-${TOPIC}`;
+/* الطلبات اللي الكاشير مسحها، بالـ id. ntfy بيحفظ الرسائل ١٢ ساعة، فالقناة
+   بترجّع نفس الطلب كل ما الشاشة تتفتح — اللي في اللستة دي مابيتعرضش تاني. */
+const CLEARED_KEY = `qrmenu-cleared-${TOPIC}`;
+const KEEP_ORDERS = 100;
+const KEEP_CLEARED = 400;
 
 type Line = { name: string; qty: number; price: number };
 type Order = {
@@ -27,23 +34,92 @@ const STATUS: Record<FeedStatus, string> = {
     paused: 'موقوف مؤقتًا',
 };
 
-/* الطلبات اللي الشاشة شافتها قبل كده، عشان لو الصفحة اتعملها reload
-   مايتعرضش نفس الطلب مرتين. */
-const loadSeen = (): string[] => {
+/* التخزين المحلي ممكن يكون مقفول في المتصفح — ساعتها الشاشة بتشتغل عادي،
+   بس من غير ما تفتكر حاجة بعد الـ reload. */
+const readList = (key: string): any[] => {
     try {
-        const raw = window.localStorage.getItem(SEEN_KEY);
+        const raw = window.localStorage.getItem(key);
         const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list.filter((id) => typeof id === 'string') : [];
+        return Array.isArray(list) ? list : [];
     } catch {
         return [];
     }
 };
 
+const writeList = (key: string, value: unknown) => {
+    try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+    } catch { /* مش مشكلة */ }
+};
+
+const asOrder = (value: any): Order | null => {
+    if (!value || typeof value.id !== 'string' || !Array.isArray(value.lines)) return null;
+    return {
+        id: value.id,
+        table: String(value.table || '—'),
+        note: String(value.note || ''),
+        lines: value.lines,
+        total: Number(value.total) || 0,
+        at: Number(value.at) || Date.now(),
+        state: value.state === 'ok' || value.state === 'no' ? value.state : 'new',
+    };
+};
+
+const loadOrders = (): Order[] =>
+    readList(ORDERS_KEY).map(asOrder).filter((order): order is Order => order !== null);
+
+const loadCleared = (): string[] =>
+    readList(CLEARED_KEY).filter((id) => typeof id === 'string');
+
+const initialOrders = loadOrders();
+
+const barStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    flexWrap: 'wrap',
+    background: '#1a1614',
+    border: '1px solid #332b27',
+    borderRadius: 14,
+    padding: '10px 12px',
+};
+
+const btnStyle: React.CSSProperties = {
+    border: '1px solid #3a2f28',
+    background: '#241f1c',
+    color: '#f7efe6',
+    borderRadius: 10,
+    padding: '8px 14px',
+    fontFamily: 'inherit',
+    fontSize: 13,
+    fontWeight: 700,
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+};
+
+const btnDangerStyle: React.CSSProperties = {
+    ...btnStyle,
+    background: '#7a2b22',
+    borderColor: '#7a2b22',
+    color: '#ffeae6',
+};
+
+const barTextStyle: React.CSSProperties = { fontSize: 12.5, color: '#a99c92', lineHeight: 1.6 };
+
 export function App() {
-    const [orders, setOrders] = useState<Order[]>([]);
+    const [orders, setOrders] = useState<Order[]>(initialOrders);
     const [flash, setFlash] = useState('');
     const [status, setStatus] = useState<FeedStatus>('wait');
-    const seen = useRef<Set<string>>(new Set(loadSeen()));
+    const [confirming, setConfirming] = useState(false);
+    const [undo, setUndo] = useState<Order[] | null>(null);
+    const cleared = useRef<Set<string>>(new Set(loadCleared()));
+    const known = useRef<Set<string>>(new Set(initialOrders.map((order) => order.id)));
+
+    /* أي تغيير في الشاشة بيتحفظ على طول. */
+    useEffect(() => {
+        writeList(ORDERS_KEY, orders.slice(0, KEEP_ORDERS));
+    }, [orders]);
 
     useEffect(() => {
         const stop = startFeed({
@@ -51,11 +127,9 @@ export function App() {
             onStatus: (next) => setStatus(next),
             onMessage: (data) => {
                 const id = String(data.id);
-                if (seen.current.has(id)) return;
-                seen.current.add(id);
-                try {
-                    window.localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seen.current).slice(-300)));
-                } catch { /* التخزين المحلي ممكن يكون مقفول — مش مشكلة */ }
+                /* اللي اتمسح مابيرجعش، واللي على الشاشة مابيتكررش. */
+                if (cleared.current.has(id) || known.current.has(id)) return;
+                known.current.add(id);
 
                 const order: Order = {
                     id,
@@ -66,7 +140,7 @@ export function App() {
                     at: Number(data.at) || Date.now(),
                     state: 'new',
                 };
-                setOrders((current) => [order, ...current]);
+                setOrders((current) => [order, ...current].slice(0, KEEP_ORDERS));
                 setFlash(order.id);
                 window.setTimeout(() => setFlash(''), 900);
             },
@@ -76,6 +150,28 @@ export function App() {
 
     const setState = (id: string, state: Order['state']) =>
         setOrders((current) => current.map((order) => (order.id === id ? { ...order, state } : order)));
+
+    const clearAll = () => {
+        const removed = orders;
+        setConfirming(false);
+        if (removed.length === 0) return;
+        removed.forEach((order) => cleared.current.add(order.id));
+        writeList(CLEARED_KEY, Array.from(cleared.current).slice(-KEEP_CLEARED));
+        setOrders([]);
+        setUndo(removed);
+        window.setTimeout(() => {
+            setUndo((current) => (current === removed ? null : current));
+        }, 20000);
+    };
+
+    const undoClear = () => {
+        const back = undo;
+        if (!back) return;
+        back.forEach((order) => cleared.current.delete(order.id));
+        writeList(CLEARED_KEY, Array.from(cleared.current));
+        setOrders(back);
+        setUndo(null);
+    };
 
     const box = useMemo(() => {
         const ok = orders.filter((order) => order.state === 'ok');
@@ -112,6 +208,34 @@ export function App() {
                     <div className="cs-count is-no"><span>اترفض</span><b key={`no${box.noCount}`}>{box.noCount}</b></div>
                 </div>
             </section>
+
+            {orders.length > 0 ? (
+                <div style={barStyle}>
+                    {confirming ? (
+                        <>
+                            <span style={barTextStyle}>
+                                هتمسح {orders.length} طلب من الشاشة، والعدادات والخزنة هتبقى صفر. الطلبات دي مش هترجع تاني.
+                            </span>
+                            <span style={{ display: 'flex', gap: 8 }}>
+                                <button type="button" style={btnDangerStyle} onClick={clearAll}>امسح الطلبات</button>
+                                <button type="button" style={btnStyle} onClick={() => setConfirming(false)}>إلغاء</button>
+                            </span>
+                        </>
+                    ) : (
+                        <>
+                            <span style={barTextStyle}>الشاشة بتنضف من نفسها؟ امسح الطلبات اللي خلصت.</span>
+                            <button type="button" style={btnStyle} onClick={() => setConfirming(true)}>مسح الطلبات</button>
+                        </>
+                    )}
+                </div>
+            ) : null}
+
+            {undo ? (
+                <div style={barStyle}>
+                    <span style={barTextStyle}>اتمسح {undo.length} طلب من الشاشة.</span>
+                    <button type="button" style={btnStyle} onClick={undoClear}>رجّعهم</button>
+                </div>
+            ) : null}
 
             {orders.length === 0 ? (
                 <div className="cs-empty">
